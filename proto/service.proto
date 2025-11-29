@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package testgrpc;
+
+option go_package = "github.com/zhangzhongjun/test-grpc/proto";
+
+// Stream service with separate client-to-server and server-to-client streams
+service StreamService {
+  // Client-to-server streaming: client sends upload chunks, server responds with results
+  rpc ClientToServerStream(stream ClientToServerRequest) returns (stream ClientToServerResponse);
+  
+  // Server-to-client streaming: server sends broadcast chunks, client responds with delivery confirmations
+  rpc ServerToClientStream(stream ServerToClientRequest) returns (stream ServerToClientResponse);
+}
+
+// Request from client to server
+message ClientToServerRequest {
+  DataChunk upload_chunk = 1;
+}
+
+// Response from server to client (for uploads)
+message ClientToServerResponse {
+  UploadResult upload_result = 1;
+}
+
+// Request from client to server (for delivery confirmations)
+message ServerToClientRequest {
+  DeliveryResult delivery_result = 1;
+}
+
+// Response from server to client (broadcasts)
+message ServerToClientResponse {
+  DataChunk broadcast_chunk = 1;
+}
+
+// Data chunk for upload or broadcast
+message DataChunk {
+  string chunk_id = 1;
+  bytes data = 2;
+  int64 timestamp = 3;
+  string metadata = 4; // Optional metadata as JSON string
+}
+
+// Upload result from server
+message UploadResult {
+  string chunk_id = 1;
+  bool success = 2;
+  string message = 3;
+  int64 timestamp = 4;
+}
+
+// Delivery result from client
+message DeliveryResult {
+  string chunk_id = 1;
+  bool success = 2;
+  int64 received_timestamp = 3;
+  string message = 4;
+}
